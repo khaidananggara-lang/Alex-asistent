@@ -31,7 +31,20 @@ jobs:
 
       - name: Build debug APK
         working-directory: Alex
-        run: gradle assembleDebug --no-daemon
+        run: |
+          set +e
+          gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log
+          code=${PIPESTATUS[0]}
+          if [ $code -ne 0 ]; then
+            {
+              echo "### Error build"
+              echo "~~~"
+              grep -E "^e: " build.log | head -30
+              grep -A8 "What went wrong" build.log
+              echo "~~~"
+            } >> $GITHUB_STEP_SUMMARY
+          fi
+          exit $code
 
       - uses: actions/upload-artifact@v4
         with:
