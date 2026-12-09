@@ -38,10 +38,8 @@ jobs:
           if [ $code -ne 0 ]; then
             {
               echo "### Error build"
-              echo "~~~"
-              grep -E "^e: " build.log | head -30
+              grep -E "^e: " build.log | sed -E 's#^e: file://.*/com/alex/assistant/#- #' | head -30
               grep -A8 "What went wrong" build.log
-              echo "~~~"
             } >> $GITHUB_STEP_SUMMARY
           fi
           exit $code
